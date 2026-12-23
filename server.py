@@ -44,10 +44,12 @@ def ask(system, prompt, pages=()):
     if pages:
         message["images"] = list(pages)
     response = ollama("/api/chat", {
-        "model": MODEL, "stream": False, "format": "json",
-        "options": {"temperature": 0, "num_ctx": 16384},
+        "model": MODEL, "stream": False, "format": "json", "think": False,
+        "options": {"temperature": 0, "num_ctx": 16384, "num_predict": 4096},
         "messages": [{"role": "system", "content": COMMON + " " + system}, message],
     })
+    if response.get("done_reason") == "length":
+        raise ValueError("The response was too long. Use fewer pages or questions per run.")
     result = json.loads(response["message"]["content"])
     if not isinstance(result, dict):
         raise ValueError("The model did not return an object. Try a clearer photo.")
