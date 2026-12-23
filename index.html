@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paperroom · Hindi Assessment Studio</title><link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<div class="shell">
+<aside class="rail">
+  <div class="brand"><span class="mark" lang="hi">अ</span><div>Paperroom<small>TEACHER STUDIO</small></div></div>
+  <nav aria-label="Workspace">
+    <button data-view="review" aria-current="page">▤ &nbsp; Review answers</button>
+    <button data-view="paper">▧ &nbsp; Build a paper</button>
+  </nav>
+  <p class="privacy"><strong>Private workspace</strong><br>Answer images stay in this browser tab.</p>
+</aside>
+<main>
+<section id="review">
+  <header><p class="eyebrow">ASSESSMENTS / ANSWER REVIEW</p><h1>Review handwritten answers</h1><p>Read the student’s work alongside your marking criteria.</p></header>
+  <div class="workspace">
+    <article class="card">
+      <div class="card-head"><div><h2>Answer sheet</h2><p>Add one or more pages in reading order.</p></div></div>
+      <label id="drop" class="drop"><span class="upload-icon" aria-hidden="true">↑</span><strong>Drop answer images here</strong><span>PNG, JPG or WebP · up to 12 MB per image</span><input type="file" id="files" accept="image/png,image/jpeg,image/webp" multiple><span class="pill">Browse images</span></label>
+      <p id="upload-status" role="status"></p>
+      <div id="viewer" hidden>
+        <div class="controls"><button id="prev" aria-label="Previous page">←</button><span id="page"></span><button id="next" aria-label="Next page">→</button><button id="rotate">Rotate</button><button id="remove">Remove</button></div>
+        <div class="image-stage"><img id="preview" alt=""></div>
+        <div class="controls"><label for="zoom">Zoom</label><input id="zoom" type="range" min="1" max="3" step=".1" value="1"></div>
+      </div>
+    </article>
+    <article class="card">
+      <div class="card-head"><div><h2>Marking rubric</h2><p>Customize the criteria, then enter your marks.</p></div><span class="total" id="score" aria-live="polite">0 / 10</span></div>
+      <form id="marking">
+        <div id="criteria"></div>
+        <button type="button" id="add-criterion">＋ Add criterion</button>
+        <label class="field">Feedback<textarea id="feedback" rows="4" placeholder="What worked, and what should the student improve?"></textarea></label>
+        <button class="primary" type="submit">Download feedback</button>
+      </form>
+    </article>
+  </div>
+</section>
+<section id="paper" hidden>
+  <header><p class="eyebrow">ASSESSMENTS / PAPER BUILDER</p><h1>Build a question paper</h1><p>Prepare the student paper and teacher’s marking guide together.</p></header>
+  <form class="card paper-form" id="paper-form">
+    <div class="card-head"><div><h2>Assessment details</h2><p>Enter the school’s requirements and add your questions.</p></div></div>
+    <div class="form-grid">
+      <label class="field">School<input name="school" placeholder="School name"></label>
+      <label class="field">Assessment title<input name="title" required value="हिंदी मूल्यांकन" dir="auto"></label>
+      <label class="field">Class<input name="grade" placeholder="e.g. Class 7" required></label>
+      <label class="field">Time limit<input name="time" placeholder="e.g. 45 minutes"></label>
+    </div>
+    <label class="field">Instructions<textarea name="instructions" dir="auto" rows="2" placeholder="सभी प्रश्नों के उत्तर दें।"></textarea></label>
+    <div id="questions"></div>
+    <div class="controls"><button type="button" id="add-question">＋ Add question</button><button class="primary" type="submit" value="student">Print question paper</button><button type="submit" value="teacher">Print marking guide</button></div>
+  </form>
+</section>
+</main>
+</div>
+<article id="printout" lang="hi" hidden></article>
+</body>
+</html>

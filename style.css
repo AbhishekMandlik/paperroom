@@ -1,0 +1,50 @@
+:root{font:16px/1.5 system-ui,sans-serif;color:#242b25;background:#f7f6ef;--green:#21483a;--border:#dedfd3;--muted:#58665c}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0}
+.shell{min-height:100vh;display:grid;grid-template-columns:228px minmax(0,1fr)}
+.rail{background:#18372e;color:#fff;display:flex;flex-direction:column;padding:32px 20px;gap:44px}
+.brand{display:flex;align-items:center;gap:12px;font-size:20px;font-weight:700}
+.mark{display:grid;place-items:center;background:#edf1bb;color:#18372e;width:44px;height:44px;border-radius:12px;font-size:26px}
+small,.eyebrow{display:block;font-size:11px;letter-spacing:.14em;font-weight:750}
+.brand small{color:#c6d4c3;margin-top:2px}
+nav{display:grid;gap:8px}
+nav button{text-align:left;background:transparent;color:#eef4eb;border:1px solid transparent}
+nav button[aria-current]{background:#315746;border-color:#52735c}
+.privacy{margin:auto 0 0;padding-top:16px;border-top:1px solid #52735c;color:#d3dfd2;font-size:13px}
+main{padding:clamp(22px,4.4vw,68px);width:100%;max-width:1500px;margin:auto auto auto 0}
+header{margin-bottom:34px}
+.eyebrow{color:#42664e;margin:0 0 9px}
+h1{font-family:Georgia,serif;font-weight:500;font-size:clamp(33px,4.2vw,59px);line-height:1.08;margin:0 0 12px;letter-spacing:-.035em}
+h2{font-size:19px;margin:0}
+p{margin:4px 0;color:var(--muted)}
+.workspace{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
+.card{background:#fffefa;border:1px solid var(--border);border-radius:18px;padding:clamp(16px,2vw,27px);box-shadow:0 5px 16px #242b2507}
+.card-head{display:flex;justify-content:space-between;gap:10px;margin-bottom:20px}
+.card-head p{font-size:14px}
+.drop{position:relative;display:grid;justify-items:center;text-align:center;gap:10px;padding:43px 12px;border:2px dashed #b4c4ac;background:#f0f4e9;border-radius:12px;cursor:pointer}
+.drop.active,.drop:focus-within{outline:3px solid #547a60;outline-offset:2px}
+.drop input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.upload-icon{display:grid;place-items:center;border-radius:50%;background:#dce7d4;width:48px;height:48px;font-size:26px}
+.drop span:not(.pill){color:#465749}
+.pill,.total{border-radius:8px;background:#e6eddf;color:#244535;padding:6px 11px;font-weight:700;white-space:nowrap;height:fit-content}
+button,input,textarea{font:inherit}
+button{border:1px solid #cad4c8;background:#f7f9f4;color:#234333;padding:8px 12px;border-radius:8px;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+button:hover:not(:disabled){box-shadow:inset 0 0 0 1px currentColor}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #47704f;outline-offset:2px}
+.primary{background:var(--green);color:white;border-color:var(--green)}
+.controls{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:12px 0}
+.image-stage{height:min(55vh,480px);overflow:auto;background:#efefe8;border:1px solid var(--border);border-radius:8px}
+.image-stage img{display:block;width:100%;image-orientation:from-image}
+.field{display:grid;gap:5px;margin:12px 0;font-size:14px;font-weight:650}
+input:not([type=file],[type=range]),textarea{width:100%;min-width:0;border:1px solid #ccd4c8;border-radius:8px;background:#fff;color:inherit;padding:8px 10px}
+textarea{resize:vertical}
+.criterion{display:grid;grid-template-columns:minmax(0,1fr) 62px 62px 32px;gap:6px;align-items:end;padding-bottom:12px;margin-bottom:10px;border-bottom:1px solid var(--border)}
+.criterion .field{margin:0}
+.criterion button{padding:8px 0}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;column-gap:18px}
+.question{border:1px solid var(--border);border-radius:10px;margin:20px 0;padding:12px}
+@media(max-width:1050px){.workspace{grid-template-columns:1fr}}
+@media(max-width:620px){.shell{display:block}.rail{padding:16px;gap:12px}.rail nav{display:flex;flex-wrap:wrap}.privacy{display:none}.form-grid{grid-template-columns:1fr}}
+@media print{body{background:#fff}.shell{display:none}#printout:not([hidden]){display:block}#printout{padding:15mm;white-space:pre-wrap;font-size:13pt}#printout section{break-inside:avoid}}
