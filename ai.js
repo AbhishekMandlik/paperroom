@@ -2,6 +2,16 @@
 
 const el = (id) => document.getElementById(id);
 let confirmed = null;
+let modelReady = false;
+
+function selectedChapters() {
+  return Array.from(el('chapters').querySelectorAll('input:checked'), (input) => Number(input.value));
+}
+
+function updatePaperControls() {
+  el('paper-files').disabled = selectedChapters().length === 0;
+  el('analyze').disabled = el('paper-files').disabled || !modelReady;
+}
 
 async function request(path, payload) {
   const response = await fetch(path, payload ? {
@@ -16,6 +26,19 @@ async function request(path, payload) {
 
 function showStatus() {
   request('/api/status').then((data) => {
+    modelReady = data.model_ready;
+    if (!el('chapters').children.length) {
+      for (const chapter of data.chapters) {
+        const label = document.createElement('label');
+        label.className = 'chapter-choice';
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.value = chapter.number;
+        label.append(checkbox, ` Chapter ${chapter.number} · ${chapter.title}`);
+        el('chapters').append(label);
+      }
+    }
+    if (!el('chapter-scope').disabled) updatePaperControls();
     el('connection').textContent = data.model_ready
       ? `${data.model} ready · ${data.pages} indexed textbook pages`
       : `Waiting for ${data.model}. If the download hasn’t started, run ollama pull ${data.model}.`;
@@ -82,6 +105,12 @@ function invalidate() {
 }
 el('add').onclick = () => { addQuestion(); invalidate(); };
 el('confirm').addEventListener('input', invalidate);
+el('chapters').addEventListener('change', () => {
+  invalidate();
+  el('confirm').hidden = true;
+  el('paper-status').textContent = '';
+  updatePaperControls();
+});
 el('paper-files').addEventListener('change', () => {
   invalidate();
   el('confirm').hidden = true;
@@ -92,10 +121,13 @@ el('paper-upload').addEventListener('submit', async (event) => {
   const button = event.submitter;
   button.disabled = true;
   el('paper-files').disabled = true;
+  el('chapter-scope').disabled = true;
   el('confirm').hidden = true;
   el('paper-status').textContent = 'Reading the question paper with Ollama…';
   try {
-    const data = await request('/api/analyze', {images: await readPhotos(el('paper-files'))});
+    const data = await request('/api/analyze', {
+      chapters: selectedChapters(), images: await readPhotos(el('paper-files')),
+    });
     el('instructions').value = data.instructions;
     el('extracted').replaceChildren();
     for (const question of data.questions) addQuestion(question);
@@ -104,8 +136,8 @@ el('paper-upload').addEventListener('submit', async (event) => {
   } catch (error) {
     el('paper-status').textContent = error.message;
   } finally {
-    button.disabled = false;
-    el('paper-files').disabled = false;
+    el('chapter-scope').disabled = false;
+    updatePaperControls();
   }
 });
 el('confirm').addEventListener('submit', (event) => {
@@ -117,6 +149,7 @@ el('confirm').addEventListener('submit', (event) => {
     return;
   }
   confirmed = {
+    chapters: selectedChapters(),
     instructions: el('instructions').value,
     questions: ids.map((id, index) => ({
       id, prompt: data.getAll('prompt')[index], marks: data.getAll('marks')[index],
@@ -156,7 +189,7 @@ function renderResults(data) {
       link.href = source.url;
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
-      link.textContent = `Textbook PDF page ${source.page}`;
+      link.textContent = `Chapter ${source.chapter}, PDF page ${source.page}`;
       card.append(link, ' ');
     }
     el('results').append(card);

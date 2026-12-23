@@ -73,9 +73,18 @@ def textbook():
     with sqlite3.connect(DATABASE) as db:
         db.row_factory = sqlite3.Row
         return [dict(row) for row in db.execute(
-            "SELECT * FROM passages WHERE publisher=? AND grade=? AND subject=? AND book=? AND edition=? AND chapter=? ORDER BY page",
-            ("NCERT", 5, "Hindi", "वीणा", "ehve1", 1),
+            "SELECT * FROM passages WHERE publisher=? AND grade=? AND subject=? AND book=? AND edition=? ORDER BY chapter, page",
+            ("NCERT", 5, "Hindi", "वीणा", "ehve1"),
         )]
+
+def exam_scope(payload):
+    passages = textbook()
+    available = {row["chapter"]: row["chapter_title"] for row in passages}
+    chapters = payload.get("chapters")
+    if (not isinstance(chapters, list) or not chapters
+            or any(type(chapter) is not int or chapter not in available for chapter in chapters)):
+        raise ValueError("Select at least one indexed textbook chapter.")
+    return [row for row in passages if row["chapter"] in chapters]
 
 
 def words(value):
@@ -86,7 +95,8 @@ def words(value):
 def context(prompt, passages):
     query = words(prompt)
     matches = sorted(passages, key=lambda page: len(query & words(page["body"])), reverse=True)
-    return [{"page": row["page"], "url": row["url"], "text": row["body"][:3500]} for row in matches[:4]]
+    return [{"chapter": row["chapter"], "page": row["page"], "url": row["url"],
+             "text": row["body"][:3500]} for row in matches[:4]]
 
 
 def images(payload):
@@ -119,7 +129,7 @@ def normalize_questions(rows):
 
 
 def analyze(payload):
-    passages = textbook()
+    passages = exam_scope(payload)
     photos = images(payload)
     if not passages:
         raise ValueError("The Class 5 Veena chapter has no indexed passages.")
@@ -127,13 +137,14 @@ def analyze(payload):
         'Extract the printed question paper in page order. Return {"instructions":"","questions":[{"id":"1",'
         '"prompt":"","marks":null,"rubric":""}]}. Keep question wording, subpart numbering and options. '
         'Use null if marks are not printed. Do not answer questions.',
-        "Read the uploaded question paper.", photos,
+        "Read the uploaded question paper. Teacher-selected scope (for context only): "
+        + ", ".join(dict.fromkeys(row["chapter_title"] for row in passages)), photos,
     )
     return {"instructions": str(result.get("instructions") or ""), "questions": normalize_questions(result.get("questions"))}
 
 
 def grade(payload):
-    passages = textbook()
+    passages = exam_scope(payload)
     questions = normalize_questions(payload.get("questions"))
     try:
         marks = {row["id"]: float(row["marks"]) for row in questions}
@@ -192,9 +203,9 @@ def grade(payload):
             row["feedback"] = "Answer missing or unclear. Review the image before assigning a mark."
     if ready:
         evaluation = ask(
-            'Return {"results":[{"id":"1","marks":2,"feedback":"","pages":[1]}]}. '
+            'Return {"results":[{"id":"1","marks":2,"feedback":"","sources":[{"chapter":1,"page":1}]}]}. '
             'Follow the teacher rubric for point allocation, with textbook passages for context. '
-            'Cite PDF page numbers only when the provided passage directly supports the feedback. '
+            'Use "sources":[{"chapter":1,"page":1}] for directly supporting provided passages. '
             'Use null for marks if the rubric is ambiguous or the evidence is insufficient.',
             json.dumps({"instructions": str(payload.get("instructions") or ""), "questions": ready}, ensure_ascii=False),
         )
@@ -211,11 +222,12 @@ def grade(payload):
             if type(mark) in (int, float) and 0 <= mark <= row["max"]:
                 row["marks"] = mark
             row["feedback"] = str(item.get("feedback") or row["feedback"])
-            cited = item.get("pages")
+            cited = item.get("sources")
             if isinstance(cited, list):
                 row["sources"] = [
-                    {"page": source["page"], "url": source["url"]}
-                    for source in eligible[key] if source["page"] in cited
+                    {field: source[field] for field in ("chapter", "page", "url")}
+                    for source in eligible[key]
+                    if {"chapter": source["chapter"], "page": source["page"]} in cited
                 ]
     return {"results": rows, "unmatched": transcription.get("unmatched", [])}
 
@@ -239,9 +251,12 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == "/api/status":
             try:
                 models = ollama("/api/tags").get("models", [])
+                passages = textbook()
+                chapters = {row["chapter"]: row["chapter_title"] for row in passages}
                 self.send_json(200, {
                     "model": MODEL, "model_ready": any(row.get("name") == MODEL for row in models),
-                    "pages": len(textbook()),
+                    "pages": len(passages),
+                    "chapters": [{"number": number, "title": title} for number, title in chapters.items()],
                 })
             except (ValueError, sqlite3.Error) as error:
                 self.send_json(503, {"error": str(error)})

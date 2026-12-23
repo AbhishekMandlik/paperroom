@@ -27,7 +27,7 @@ curl -fL https://ncert.nic.in/textbook/pdf/ehve101.pdf -o veena-chapter-1.pdf
 .venv/bin/python server.py
 ```
 
-Open <http://127.0.0.1:8765>. Upload the question paper, confirm each question's prompt and marks, then enter or paste the teacher rubric before grading an answer sheet. The model suggests scores and cites PDF pages where relevant. Uploads are processed in memory and sent only to the Ollama service on localhost. The GitHub Pages site serves the manual demo. The AI workspace requires the local server.
+Open <http://127.0.0.1:8765>. Select all textbook chapters covered by the exam before uploading the question paper. Confirm each question's prompt and marks, then enter the teacher rubric before grading an answer sheet. The model suggests scores and cites PDF pages from the selected chapters where relevant. Uploads are processed in memory and sent only to the Ollama service on localhost. The GitHub Pages site serves the manual demo. The AI workspace requires the local server.
 
 The source PDF's embedded Hindi text contains garbled characters. On macOS, use the OCR path to build a cleaner index.
 
@@ -40,3 +40,5 @@ curl -fL https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/hin.
 ```
 
 Keep the downloaded textbook and generated index local. Run `ollama serve` and `.venv/bin/python server.py` in separate terminals when restarting the workspace.
+
+To add another chapter to the selector, download its official chapter PDF and run ingestion with its number and title. For example, use `--chapter 2 --title 'न्याय की कुर्सी'` when indexing `ehve102.pdf`. Reload the workspace to see newly indexed chapters.

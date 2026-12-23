@@ -53,6 +53,7 @@ textarea{resize:vertical}
 .thumbnails{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
 .thumbnails img{width:105px;height:115px;object-fit:contain;border:1px solid var(--border);border-radius:6px;background:#f0f4e9}
 .thumbnails button{padding:3px;line-height:0}
+.chapter-choice{display:flex;align-items:center;gap:8px;padding:6px 0;cursor:pointer}
 dialog{max-width:min(840px,94vw);max-height:90vh;border:1px solid var(--border);border-radius:14px;background:#fffefa;padding:18px}
 dialog::backdrop{background:#17291ed0}
 dialog img{display:block;max-width:100%;height:auto}

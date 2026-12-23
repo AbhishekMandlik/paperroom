@@ -11,11 +11,13 @@
 <nav aria-label="Workspace"><a href="#paper">Question paper</a><a href="#answers">Answer sheets</a><a href="/manual">Manual workspace</a></nav>
 <p class="privacy"><strong>Local workspace</strong><br>Student images are processed on this Mac.</p>
 </aside><main>
-<header><p class="eyebrow"> NCERT · CLASS 5 HINDI</p><h1>Assess handwritten answers</h1><p lang="hi">वीणा · अध्याय 1 · किरन</p><p role="status" id="connection">Checking Ollama and textbook index…</p></header>
+<header><p class="eyebrow"> NCERT · CLASS 5 HINDI</p><h1>Assess handwritten answers</h1><p lang="hi">वीणा</p><p role="status" id="connection">Checking Ollama and textbook index…</p></header>
 <div class="workspace">
 <section class="card" id="paper">
 <div class="card-head"><div><h2>Question paper</h2><p>Upload photos in page order and check the extracted questions.</p></div></div>
-<form id="paper-upload"><label class="field">Question paper photos<input id="paper-files" type="file" accept="image/jpeg,image/png,image/webp" multiple required></label><div class="thumbnails" id="paper-preview"></div><button class="primary" type="submit">Analyze question paper</button></form>
+<form id="paper-upload">
+<fieldset id="chapter-scope" class="question"><legend>Chapters covered by the exam</legend><p>Select every chapter included in the paper.</p><div id="chapters"></div></fieldset>
+<label class="field">Question paper photos<input id="paper-files" type="file" accept="image/jpeg,image/png,image/webp" multiple required disabled></label><div class="thumbnails" id="paper-preview"></div><button id="analyze" class="primary" type="submit" disabled>Analyze question paper</button></form>
 <p role="status" id="paper-status"></p>
 <form id="confirm" hidden>
 <label class="field">Paper instructions<textarea id="instructions" rows="2" dir="auto"></textarea></label>
