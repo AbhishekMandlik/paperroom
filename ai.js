@@ -18,7 +18,8 @@ function showStatus() {
   request('/api/status').then((data) => {
     el('connection').textContent = data.model_ready
       ? `${data.model} ready · ${data.pages} indexed textbook pages`
-      : `Model missing. Run ollama pull ${data.model}.`;
+      : `Waiting for ${data.model}. If the download hasn’t started, run ollama pull ${data.model}.`;
+    if (!data.model_ready) setTimeout(showStatus, 5000);
   }).catch((error) => { el('connection').textContent = error.message; });
 }
 showStatus();
@@ -30,7 +31,16 @@ function preview(input, target) {
     const image = document.createElement('img');
     image.src = URL.createObjectURL(file);
     image.alt = `Selected page ${index + 1}`;
-    target.append(image);
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.setAttribute('aria-label', `Enlarge page ${index + 1}`);
+    button.append(image);
+    button.addEventListener('click', () => {
+      el('full-image').src = image.src;
+      el('full-image').alt = image.alt;
+      el('image-dialog').showModal();
+    });
+    target.append(button);
   }
 }
 for (const prefix of ['paper', 'answer']) {

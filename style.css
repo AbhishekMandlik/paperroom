@@ -52,4 +52,8 @@ textarea{resize:vertical}
 .rail nav a:hover,.rail nav a:focus-visible{background:#315746}
 .thumbnails{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
 .thumbnails img{width:105px;height:115px;object-fit:contain;border:1px solid var(--border);border-radius:6px;background:#f0f4e9}
+.thumbnails button{padding:3px;line-height:0}
+dialog{max-width:min(840px,94vw);max-height:90vh;border:1px solid var(--border);border-radius:14px;background:#fffefa;padding:18px}
+dialog::backdrop{background:#17291ed0}
+dialog img{display:block;max-width:100%;height:auto}
 [role=status]{margin-top:10px}

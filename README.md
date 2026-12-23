@@ -17,7 +17,7 @@ Create a branch for your change and test both workflows in a browser. Contributo
 
 ## Local AI pilot
 
-Install Ollama and run its local server. Pull the vision model with `ollama pull qwen3-vl:4b`.
+Install Ollama and run its local server. Pull the vision model with `ollama pull qwen3-vl:4b-instruct`.
 
 ```sh
 python3 -m venv .venv

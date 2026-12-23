@@ -11,7 +11,7 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parent
-MODEL = os.environ.get("PAPERROOM_MODEL", "qwen3-vl:4b")
+MODEL = os.environ.get("PAPERROOM_MODEL", "qwen3-vl:4b-instruct")
 OLLAMA = "http://127.0.0.1:11434"
 PORT = int(os.environ.get("PAPERROOM_PORT", "8765"))
 DATABASE = ROOT / "textbook.sqlite"
@@ -58,7 +58,7 @@ def ask(system, prompt, pages=(), schema="json"):
     if pages:
         message["images"] = list(pages)
     result = ollama("/api/chat", {
-        "model": MODEL, "stream": True, "format": schema, "think": False,
+        "model": MODEL, "stream": True, "format": schema,
         "options": {"temperature": 0, "num_ctx": 16384, "num_predict": 4096},
         "messages": [{"role": "system", "content": COMMON + " " + system}, message],
     })
@@ -143,7 +143,7 @@ def grade(payload):
         raise ValueError("Enter valid maximum marks and teacher marking criteria for every question.")
     transcription = ask(
         'Transcribe the handwriting verbatim in page order. Return {"answers":[{"id":"1","text":"",'
-        '"uncertain":false}],"unmatched":[""]}. Use uncertain=true for unclear numbering or text. '
+        '"uncertain":false}],"unmatched":[]}. Use uncertain=true for unclear numbering or text. '
         'Keep unmatched answers separate and do not infer missing answers.',
         json.dumps({"question_numbers": list(marks)}, ensure_ascii=False), images(payload),
         schema={
