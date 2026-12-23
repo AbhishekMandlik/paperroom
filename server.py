@@ -30,6 +30,20 @@ def ollama(path, payload=None):
     request = Request(OLLAMA + path, data=data, headers={"Content-Type": "application/json"})
     try:
         with urlopen(request, timeout=300) as response:
+            if payload and payload.get("stream"):
+                output = ""
+                for line in response:
+                    event = json.loads(line)
+                    if event.get("error"):
+                        raise ValueError("Ollama could not complete the assessment.")
+                    output += event.get("message", {}).get("content", "")
+                    if output.rstrip().endswith("}"):
+                        try:
+                            result, _ = json.JSONDecoder().raw_decode(output.lstrip())
+                        except json.JSONDecodeError:
+                            continue
+                        return result
+                raise ValueError("Ollama did not finish its response. Try fewer or clearer pages.")
             return json.load(response)
     except HTTPError as error:
         if error.code == 404:
@@ -39,18 +53,15 @@ def ollama(path, payload=None):
         raise ValueError("Ollama is unavailable or timed out. Check that it is running locally.") from error
 
 
-def ask(system, prompt, pages=()):
+def ask(system, prompt, pages=(), schema="json"):
     message = {"role": "user", "content": prompt}
     if pages:
         message["images"] = list(pages)
-    response = ollama("/api/chat", {
-        "model": MODEL, "stream": False, "format": "json", "think": False,
+    result = ollama("/api/chat", {
+        "model": MODEL, "stream": True, "format": schema, "think": False,
         "options": {"temperature": 0, "num_ctx": 16384, "num_predict": 4096},
         "messages": [{"role": "system", "content": COMMON + " " + system}, message],
     })
-    if response.get("done_reason") == "length":
-        raise ValueError("The response was too long. Use fewer pages or questions per run.")
-    result = json.loads(response["message"]["content"])
     if not isinstance(result, dict):
         raise ValueError("The model did not return an object. Try a clearer photo.")
     return result
@@ -135,6 +146,27 @@ def grade(payload):
         '"uncertain":false}],"unmatched":[""]}. Use uncertain=true for unclear numbering or text. '
         'Keep unmatched answers separate and do not infer missing answers.',
         json.dumps({"question_numbers": list(marks)}, ensure_ascii=False), images(payload),
+        schema={
+            "type": "object",
+            "required": ["answers", "unmatched"],
+            "additionalProperties": False,
+            "properties": {
+                "answers": {
+                    "type": "array", "maxItems": len(marks),
+                    "items": {
+                        "type": "object",
+                        "required": ["id", "text", "uncertain"],
+                        "additionalProperties": False,
+                        "properties": {
+                            "id": {"type": "string", "enum": list(marks)},
+                            "text": {"type": "string"},
+                            "uncertain": {"type": "boolean"},
+                        },
+                    },
+                },
+                "unmatched": {"type": "array", "items": {"type": "string"}},
+            },
+        },
     )
     transcribed = {}
     for item in transcription.get("answers", []):
