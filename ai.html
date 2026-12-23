@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paperroom · Local Hindi Assessment</title><link rel="stylesheet" href="/style.css">
+<script src="/ai.js" defer></script>
+</head>
+<body>
+<div class="shell"><aside class="rail">
+<div class="brand"><span class="mark" lang="hi">अ</span><div>Paperroom<small>TEACHER STUDIO</small></div></div>
+<nav aria-label="Workspace"><a href="#paper">Question paper</a><a href="#answers">Answer sheets</a><a href="/manual">Manual workspace</a></nav>
+<p class="privacy"><strong>Local workspace</strong><br>Student images are processed on this Mac.</p>
+</aside><main>
+<header><p class="eyebrow"> NCERT · CLASS 5 HINDI</p><h1>Assess handwritten answers</h1><p lang="hi">वीणा · अध्याय 1 · किरन</p><p role="status" id="connection">Checking Ollama and textbook index…</p></header>
+<div class="workspace">
+<section class="card" id="paper">
+<div class="card-head"><div><h2>Question paper</h2><p>Upload photos in page order and check the extracted questions.</p></div></div>
+<form id="paper-upload"><label class="field">Question paper photos<input id="paper-files" type="file" accept="image/jpeg,image/png,image/webp" multiple required></label><div class="thumbnails" id="paper-preview"></div><button class="primary" type="submit">Analyze question paper</button></form>
+<p role="status" id="paper-status"></p>
+<form id="confirm" hidden>
+<label class="field">Paper instructions<textarea id="instructions" rows="2" dir="auto"></textarea></label>
+<div id="extracted"></div>
+<div class="controls"><button type="button" id="add">＋ Add question</button><button class="primary">Confirm paper</button></div>
+</form>
+</section>
+<section class="card" id="answers">
+<div class="card-head"><div><h2>Student answer sheets</h2><p>After confirming the paper, upload one student’s pages at a time.</p></div></div>
+<form id="answer-upload"><label class="field">Answer sheet photos<input id="answer-files" type="file" accept="image/jpeg,image/png,image/webp" multiple required disabled></label><div class="thumbnails" id="answer-preview"></div><button class="primary" id="grade" disabled>Analyze answer sheets</button></form>
+<p role="status" id="answer-status"></p>
+<div id="results"></div>
+</section>
+</div>
+</main></div>
+</body></html>

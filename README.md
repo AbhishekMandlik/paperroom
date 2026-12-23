@@ -14,3 +14,29 @@ Images and form contents stay in the tab. Reloading clears them. This pilot uses
 ## Contributing
 
 Create a branch for your change and test both workflows in a browser. Contributors with write access can push a branch directly. Other contributors can fork the repository and open a pull request. Use synthetic answer sheets in the repository.
+
+## Local AI pilot
+
+Install Ollama and run its local server. Pull the vision model with `ollama pull qwen3-vl:4b`.
+
+```sh
+python3 -m venv .venv
+.venv/bin/pip install pypdf
+curl -fL https://ncert.nic.in/textbook/pdf/ehve101.pdf -o veena-chapter-1.pdf
+.venv/bin/python ingest.py veena-chapter-1.pdf
+.venv/bin/python server.py
+```
+
+Open <http://127.0.0.1:8765>. Upload the question paper, confirm each question's prompt and marks, then enter or paste the teacher rubric before grading an answer sheet. The model suggests scores and cites PDF pages where relevant. Uploads are processed in memory and sent only to the Ollama service on localhost. The GitHub Pages site serves the manual demo. The AI workspace requires the local server.
+
+The source PDF's embedded Hindi text contains garbled characters. On macOS, use the OCR path to build a cleaner index.
+
+```sh
+brew install tesseract
+.venv/bin/pip install pypdfium2 Pillow
+mkdir -p .ocr
+curl -fL https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/hin.traineddata -o .ocr/hin.traineddata
+.venv/bin/python ingest.py veena-chapter-1.pdf --ocr .ocr
+```
+
+Keep the downloaded textbook and generated index local. Run `ollama serve` and `.venv/bin/python server.py` in separate terminals when restarting the workspace.

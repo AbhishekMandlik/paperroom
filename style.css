@@ -48,3 +48,8 @@ textarea{resize:vertical}
 @media(max-width:1050px){.workspace{grid-template-columns:1fr}}
 @media(max-width:620px){.shell{display:block}.rail{padding:16px;gap:12px}.rail nav{display:flex;flex-wrap:wrap}.privacy{display:none}.form-grid{grid-template-columns:1fr}}
 @media print{body{background:#fff}.shell{display:none}#printout:not([hidden]){display:block}#printout{padding:15mm;white-space:pre-wrap;font-size:13pt}#printout section{break-inside:avoid}}
+.rail nav a{display:block;color:#eef4eb;text-decoration:none;padding:8px 12px;border-radius:8px}
+.rail nav a:hover,.rail nav a:focus-visible{background:#315746}
+.thumbnails{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.thumbnails img{width:105px;height:115px;object-fit:contain;border:1px solid var(--border);border-radius:6px;background:#f0f4e9}
+[role=status]{margin-top:10px}

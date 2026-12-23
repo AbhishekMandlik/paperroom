@@ -1,0 +1,5 @@
+.venv/
+.ocr/
+__pycache__/
+textbook.sqlite
+*.pdf
